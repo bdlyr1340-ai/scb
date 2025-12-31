@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متجر CD - إدارة الاشتراكات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #6366f1; /* Indigo */
+            --secondary-color: #4f46e5;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            padding-bottom: 50px; /* Space for mobile scrolling */
+        }
+
+        /* App Header */
+        .app-header {
+            background: linear-gradient(135deg, #4f46e5, #818cf8);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+            position: relative;
+        }
+
+        .app-header h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .social-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 700;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: -25px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px 10px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-card b { display: block; font-size: 1.2rem; color: var(--secondary-color); }
+        .stat-card span { font-size: 0.65rem; color: var(--text-muted); font-weight: 700; }
+
+        /* Form Styling */
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .form-section h2 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #fdfdfd;
+            outline: none;
+        }
+        input:focus { border-color: var(--primary-color); background: #fff; }
+
+        .btn-add {
+            width: 100%;
+            padding: 15px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1rem;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Search & Filter */
+        .search-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .search-container input { flex: 1; border-radius: 15px; }
+
+        /* Customer Cards */
+        .customer-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-right: 6px solid var(--primary-color);
+            position: relative;
+        }
+
+        .customer-card.special { border-right-color: var(--warning); background: #fffdf5; }
+        .customer-card.expired { border-right-color: var(--danger); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .cust-name { font-size: 1rem; font-weight: 800; color: var(--text-main); }
+        .cust-service { 
+            font-size: 0.7rem; 
+            background: #eef2ff; 
+            color: var(--secondary-color); 
+            padding: 4px 10px; 
+            border-radius: 8px; 
+            font-weight: 700;
+        }
+
+        .card-details { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .card-details b { color: var(--text-main); }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+        .status-paid { background: #dcfce7; color: #15803d; }
+        .status-unpaid { background: #fee2e2; color: #b91c1c; }
+        .status-expired { background: #ffedd5; color: #9a3412; }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+        }
+
+        .btn-wa { background: #22c55e; }
+        .btn-pay { background: var(--secondary-color); }
+        .btn-img { background: #6366f1; }
+        .btn-del { background: #94a3b8; }
+
+        /* Hidden Receipt Area */
+        #export-hidden { position: fixed; left: -9999px; top: 0; }
+        .receipt-ui {
+            width: 380px;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+        }
+        .receipt-ui h2 { color: var(--secondary-color); margin-bottom: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1>متجر CD 💿</h1>
+        <p>الإدارة الذكية للاشتراكات الرقمية</p>
+        <div class="social-links">
+            <a href="https://www.instagram.com/8j_37?igsh=ZDl2Ym91dmt1OGgy" target="_blank" class="social-btn">انستقرام 📸</a>
+            <a href="https://wa.me/9647728257333" target="_blank" class="social-btn">واتساب 💬</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <b id="s-total">0</b>
+                <span>إجمالي الزبائن</span>
+            </div>
+            <div class="stat-card">
+                <b id="s-paid" style="color:var(--success)">0</b>
+                <span>تم الدفع</span>
+            </div>
+            <div class="stat-card">
+                <b id="s-expired" style="color:var(--danger)">0</b>
+                <span>منتهي</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>✨ إضافة اشتراك جديد</h2>
+            <div class="input-group">
+                <label>نوع الخدمة</label>
+                <select id="in-service">
+                    <option value="ChatGPT Plus 🤖">ChatGPT Plus</option>
+                    <option value="Canva Pro 🎨">Canva Pro</option>
+                    <option value="CapCut Pro 🎬">CapCut Pro</option>
+                    <option value="YouTube Premium 📺">YouTube Premium</option>
+                    <option value="عضوية خاصة ⭐">عضوية خاصة مميزة</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>مدة الاشتراك</label>
+                <select id="in-duration" onchange="calcEndDate()">
+                    <option value="1">شهري (1 شهر)</option>
+                    <option value="3">3 أشهر</option>
+                    <option value="6">6 أشهر</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>اسم الزبون</label>
+                <input type="text" id="in-name" placeholder="ادخل الاسم الكامل">
+            </div>
+            <div class="input-group">
+                <label>رقم الواتساب</label>
+                <input type="tel" id="in-phone" placeholder="07xxxxxxxx">
+            </div>
+            <div class="input-group">
+                <label>المبلغ (دينار عراقي)</label>
+                <input type="number" id="in-price" value="15000">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex:1">
+                    <label>تاريخ البدء</label>
+                    <input type="date" id="in-start" onchange="calcEndDate()">
+                </div>
+                <div class="input-group" style="flex:1">
+                    <label>تاريخ الانتهاء</label>
+                    <input type="date" id="in-end" disabled>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addCustomer()">حفظ في قاعدة البيانات</button>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="🔍 ابحث بالاسم أو الرقم..." oninput="renderList()">
+        </div>
+
+        <div id="customer-list">
+            </div>
+    </div>
+
+    <div id="export-hidden">
+        <div id="receipt-capture" class="receipt-ui">
+            <h2 style="font-weight:900;">متجر CD 💿</h2>
+            <p style="color:#666; font-size:0.9rem;">إيصال تفعيل اشتراك</p>
+            <hr style="margin:15px 0; border:0; border-top:1px dashed #ccc;">
+            <div id="receipt-content" style="text-align: right; line-height: 2;"></div>
+            <hr style="margin:15px 0; border:0; border-top:1px dashed #ccc;">
+            <p style="font-size:0.8rem;">واتساب: 07728257333</p>
+            <p style="font-size:0.7rem;">شكراً لثقتكم بـ متجرنا!</p>
+        </div>
+    </div>
+
+    <script>
+        // Core Configurations
+        const STORE_NAME = "متجر CD";
+        const MY_WHATSAPP = "9647728257333";
+        const INSTA_URL = "https://www.instagram.com/8j_37?igsh=ZDl2Ym91dmt1OGgy";
+
+        let customers = JSON.parse(localStorage.getItem('cd_store_db')) || [];
+
+        // Set Default Date on Load
+        document.getElementById('in-start').valueAsDate = new Date();
+        calcEndDate();
+
+        function calcEndDate() {
+            let start = new Date(document.getElementById('in-start').value);
+            let months = parseInt(document.getElementById('in-duration').value);
+            if(isNaN(start.getTime())) return;
+            start.setMonth(start.getMonth() + months);
+            document.getElementById('in-end').value = start.toISOString().split('T')[0];
+        }
+
+        function addCustomer() {
+            const name = document.getElementById('in-name').value.trim();
+            const phone = document.getElementById('in-phone').value.trim();
+            const price = document.getElementById('in-price').value.trim();
+
+            if(!name || !phone) return alert("يرجى ملء الاسم ورقم الهاتف!");
+
+            const newCust = {
+                id: crypto.randomUUID(),
+                name,
+                phone,
+                service: document.getElementById('in-service').value,
+                price,
+                start: document.getElementById('in-start').value,
+                end: document.getElementById('in-end').value,
+                isPaid: false
+            };
+
+            customers.unshift(newCust);
+            saveData();
+            // Clear inputs
+            document.getElementById('in-name').value = '';
+            document.getElementById('in-phone').value = '';
+            renderList();
+        }
+
+        function saveData() {
+            localStorage.setItem('cd_store_db', JSON.stringify(customers));
+            updateStats();
+        }
+
+        function updateStats() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('s-total').innerText = customers.length;
+            document.getElementById('s-paid').innerText = customers.filter(c => c.isPaid).length;
+            document.getElementById('s-expired').innerText = customers.filter(c => c.end < today).length;
+        }
+
+        function deleteCust(id) {
+            if(confirm("هل تريد حذف هذا المشترك؟")) {
+                customers = customers.filter(c => c.id !== id);
+                saveData();
+                renderList();
+            }
+        }
+
+        function togglePaid(id) {
+            let idx = customers.findIndex(c => c.id === id);
+            customers[idx].isPaid = !customers[idx].isPaid;
+            saveData();
+            renderList();
+        }
+
+        function renderList() {
+            const listDiv = document.getElementById('customer-list');
+            const searchQ = document.getElementById('search-input').value.toLowerCase();
+            const today = new Date().toISOString().split('T')[0];
+            listDiv.innerHTML = '';
+
+            customers.filter(c => 
+                c.name.toLowerCase().includes(searchQ) || c.phone.includes(searchQ)
+            ).forEach(c => {
+                const isExpired = c.end < today;
+                const card = document.createElement('div');
+                card.className = `customer-card ${isExpired ? 'expired' : ''} ${c.service.includes('⭐') ? 'special' : ''}`;
+                
+                let statusHtml = '';
+                if(isExpired) statusHtml = '<span class="status-badge status-expired">منتهي ⏳</span>';
+                else statusHtml = c.isPaid ? '<span class="status-badge status-paid">مدفوع ✅</span>' : '<span class="status-badge status-unpaid">غير مدفوع ❌</span>';
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="cust-name">${c.name}</span>
+                        <span class="cust-service">${c.service}</span>
+                    </div>
+                    <div class="card-details">
+                        <div>الواتساب: <b>${c.phone}</b></div>
+                        <div>تاريخ الانتهاء: <b>${c.end}</b></div>
+                        <div>المبلغ: <b>${parseInt(c.price).toLocaleString()} دينار</b></div>
+                        ${statusHtml}
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-btn btn-pay" onclick="togglePaid('${c.id}')">دفع</button>
+                        <button class="action-btn btn-wa" onclick="sendWA('${c.id}')">واتساب</button>
+                        <button class="action-btn btn-img" onclick="exportCard('${c.id}')">صورة</button>
+                        <button class="action-btn btn-del" onclick="deleteCust('${c.id}')">حذف</button>
+                    </div>
+                `;
+                listDiv.appendChild(card);
+            });
+            updateStats();
+        }
+
+        function sendWA(id) {
+            const c = customers.find(x => x.id === id);
+            let p = c.phone.replace(/\s+/g, '');
+            if(p.startsWith('0')) p = '964' + p.substring(1);
+            
+            const msg = `*${STORE_NAME}* 💿\n---\nعزيزي ${c.name}،\nتم تفعيل اشتراكك: *${c.service}*\nينتهي بتاريخ: ${c.end}\nالحالة: ${c.isPaid ? 'مدفوع ✅' : 'بانتظار الدفع ❌'}\n---\nشكراً لتعاملك معنا!\nللمزيد تابعنا: ${INSTA_URL}`;
+            window.open(`https://wa.me/${p}?text=${encodeURIComponent(msg)}`);
+        }
+
+        function exportCard(id) {
+            const c = customers.find(x => x.id === id);
+            const content = document.getElementById('receipt-content');
+            content.innerHTML = `
+                <p>الزبون: <b>${c.name}</b></p>
+                <p>الخدمة: <b>${c.service}</b></p>
+                <p>تاريخ الانتهاء: <b>${c.end}</b></p>
+                <p>المبلغ: <b>${c.price} دينار</b></p>
+                <p>حالة الدفع: <b>${c.isPaid ? 'مدفوع ✅' : 'لم يتم الدفع'}</b></p>
+            `;
+
+            html2canvas(document.getElementById('receipt-capture')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `CD-Store-${c.name}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        // Initial Render
+        renderList();
+
+    </script>
+</body>
+</html>
